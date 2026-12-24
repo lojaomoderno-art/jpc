@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JPC Pimenta</title>
+<meta name="apple-mobile-web-app-title" content="JPC">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0c0e22">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icone-512.png">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;background:#0c0e22;color:#fff;font:17px/1.5 system-ui,sans-serif;display:grid;place-items:center;padding:24px}
+main{width:100%;max-width:420px;text-align:center}
+img{width:112px;height:112px;border-radius:24px;box-shadow:0 0 0 2px #b98a2f}
+h1{font-size:24px;margin:16px 0 4px}p{margin:8px 0 16px;color:#d9dbea}
+ol{text-align:left;padding-left:24px;margin:16px 0}li{margin:10px 0}b{color:#f3dfae}
+a.bt,button{display:block;width:100%;font:600 17px system-ui,sans-serif;padding:14px;border:0;border-radius:12px;background:#d6b066;color:#171830;text-decoration:none;cursor:pointer;margin-top:12px}
+label{display:block;text-align:left;margin-top:16px}input{width:100%;font:16px system-ui,sans-serif;padding:12px;border-radius:10px;border:1px solid #b98a2f;background:#fff;color:#171830;margin-top:6px}
+#erro{color:#ffb3b3}#pronto{overflow-wrap:anywhere}
+</style></head><body><main>
+<img src="icone-192.png" alt="Ícone da JPC Pimenta">
+<h1>JPC Pimenta</h1>
+<section id="abrindo" hidden><p>Abrindo o sistema…</p><a class="bt" data-ir>Abrir agora</a></section>
+<section id="instalar" hidden>
+<p>Coloque o sistema na tela do celular. É só uma vez.</p>
+<ol id="ios"><li>Abra esta página no <b>Safari</b>.</li><li>Toque em <b>Compartilhar</b>, o quadrado com a seta para cima.</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li><li>Se aparecer <b>Abrir como App da Web</b>, desligue.</li><li>Toque em <b>Adicionar</b>.</li></ol>
+<ol id="droid"><li>Abra esta página no <b>Chrome</b>.</li><li>Toque nos <b>três pontinhos</b>.</li><li>Escolha <b>Adicionar à tela inicial</b>.</li><li>Confirme em <b>Adicionar</b>.</li></ol>
+<a class="bt" data-ir>Abrir o sistema agora</a></section>
+<section id="gerar" hidden><p>Cole o link do sistema para criar o link que você vai mandar para a equipe.</p>
+<label>Link do sistema (termina em /exec)<input id="url" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label>
+<p id="erro" role="alert"></p><button id="criar">Criar link da equipe</button><p id="pronto" role="status"></p><button id="copiar" hidden>Copiar link</button></section>
+</main><script>
+/* O endereço do sistema nunca fica gravado neste site: ele viaja depois do # no link de cada pessoa. Só abre endereços do Google Apps Script. */
+const $=i=>document.getElementById(i),RE=/^((?:a\/)?macros\/(?:[a-z0-9.-]+\/)?s\/[\w-]{20,}\/exec)(!)?$/i;
+let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}
+const m=h.match(RE);
+if(!m){$('gerar').hidden=false;
+ $('criar').onclick=()=>{let c='';try{const u=new URL($('url').value.trim());if(u.origin==='https://script.google.com')c=u.pathname.slice(1)}catch(e){}
+  const ok=RE.test(c);$('erro').textContent=ok?'':'Esse link não parece ser o do sistema. Ele começa com https://script.google.com e termina em /exec.';
+  $('copiar').hidden=!ok;$('pronto').textContent=ok?location.origin+location.pathname+'#'+c:''};
+ $('copiar').onclick=async()=>{try{await navigator.clipboard.writeText($('pronto').textContent);$('copiar').textContent='Copiado'}catch(e){$('copiar').textContent='Segure o dedo no link para copiar'}}
+}else{const ir='https://script.google.com/'+m[1];document.querySelectorAll('[data-ir]').forEach(a=>a.href=ir);
+ if(m[2]){$('abrindo').hidden=false;location.replace(ir)}
+ else{/* o atalho guarda o endereço com "!", que abre o sistema direto */
+  history.replaceState(null,'','#'+m[1]+'!');$('instalar').hidden=false;
+  const and=/android/i.test(navigator.userAgent);$('ios').hidden=and;$('droid').hidden=!and}}
+addEventListener('hashchange',()=>location.reload());
+</script></body></html>
